@@ -40,6 +40,12 @@ env:
   # --- Toolchain --------------------------------------------------------------
   PS5_SDK_VERSION: v0.41.1
   PS5_SDK_SHA256: e811bc2e4676c5bb7f80a8fe928d2985dce599996a5ca6b54da3e72699287887
+  # CRT (crt1.o, libc.a, ...) taken from a newer SDK so payloads run on 14.0+.
+  PS5_SDK_CRT_VERSION: v0.50
+  PS5_SDK_CRT_SHA256: 2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2
+  # v0.50 ends at 14.22; crt1.o from this commit adds 14.23, 14.40 and 14.42.
+  # Drop it once an sdk release contains them.
+  PS5_SDK_CRT_COMMIT: dfcd88c5b30c6afd60a8ee771e46fef23e6a6aa0
   PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
   NODE_VERSION: "22"
   JOBS: "4"
@@ -159,6 +165,9 @@ jobs:
 
       - name: Install the SDK
         run: scripts/ci/timed.sh "SDK install" scripts/ci/install-ps5-sdk.sh
+
+      - name: Upgrade the SDK CRT for 14.0+
+        run: scripts/ci/timed.sh "SDK CRT upgrade" scripts/ci/upgrade-sdk-crt.sh
 
       - name: Save the SDK tarball
         if: steps.sdk-cache.outputs.cache-hit != 'true'
